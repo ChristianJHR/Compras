@@ -62,7 +62,7 @@
     line-height: 1;
     letter-spacing: -0.01em;
   }
-  header .eyebrow{
+  .eyebrow{
     font-family:'IBM Plex Mono', monospace;
     font-size: 0.68rem;
     letter-spacing: 0.14em;
@@ -89,7 +89,7 @@
     align-items:center;
     gap: 8px;
   }
-  #fullscreenBtn{
+  #fullscreenBtn, #hogarBtn{
     width: 32px; height: 32px;
     flex-shrink: 0;
     display:flex;
@@ -102,8 +102,8 @@
     cursor: pointer;
     padding: 0;
   }
-  #fullscreenBtn:hover{ color: var(--ink); border-color: var(--sage-dark); }
-  #fullscreenBtn:active{ transform: translateY(1px); }
+  #fullscreenBtn:hover, #hogarBtn:hover{ color: var(--ink); border-color: var(--sage-dark); }
+  #fullscreenBtn:active, #hogarBtn:active{ transform: translateY(1px); }
 
   /* TABS styled as clipped folder tabs */
   .tabs{
@@ -466,7 +466,9 @@
     opacity: 0;
     pointer-events:none;
     transition: opacity .25s ease, transform .25s ease;
-    z-index: 50;
+    z-index: 200;
+    max-width: 92vw;
+    text-align: center;
   }
   .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
 
@@ -484,6 +486,164 @@
 
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
+  }
+
+  /* =====================================================================
+     HOGARES PRIVADOS: pantalla de entrada y panel "Mi hogar"
+     ===================================================================== */
+  .gate{
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(28,43,33,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .gate.open{ display:flex; }
+  .gate-card{ width:100%; max-width: 440px; }
+  .gate-card h1{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 2.4rem;
+    margin: 0 0 10px;
+    line-height: 1;
+  }
+  .gate-lead{
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+  }
+  .gate-btn{
+    display:block;
+    width:100%;
+    padding: 14px 16px;
+    margin-top: 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    font-family:'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .gate-btn:active{ transform: translateY(1px); }
+  .gate-btn.primary{
+    background: var(--sage-dark);
+    color:#fff;
+    border:none;
+    font-family:'Fraunces', serif;
+    font-size: 1.05rem;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .gate-btn.secondary{ background: var(--paper); color: var(--ink); }
+  .gate-btn.danger{ background: var(--paper); color: var(--tomato); border-color: rgba(193,68,45,0.35); }
+  .gate-or{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .gate input[type=text]{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size: 0.95rem;
+    padding: 13px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+  }
+  .gate input[type=text]:focus{ border-color: var(--sage-dark); }
+  .gate-error{
+    color: var(--tomato);
+    font-size: 0.82rem;
+    min-height: 1.2em;
+    margin: 10px 0 0;
+  }
+  .gate-note{
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 14px 0 0;
+  }
+
+  .modal-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(28,43,33,0.45);
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal-card{
+    background: var(--bg);
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 8px;
+  }
+  .modal-head h2{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin: 0;
+  }
+  .modal-text{ font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); margin: 6px 0 12px; }
+  .code-box{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--paper);
+    border: 1px dashed var(--sage-dark);
+    border-radius: 12px;
+    padding: 12px;
+    word-break: break-all;
+    text-align: center;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .modal-warn{
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #5A430E;
+    background: #FBEFD9;
+    border: 1px solid #E8B93E;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 14px 0 0;
+  }
+  .modal-more{ margin-top: 14px; }
+  .modal-more summary{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
+    cursor: pointer;
+    font-weight: 600;
   }
 
   /* =====================================================================
@@ -614,6 +774,45 @@
 </head>
 <body>
 
+<!-- =================== PANTALLA DE ENTRADA (hogar privado) =================== -->
+<div class="gate" id="hogarGate">
+  <div class="gate-card">
+    <span class="eyebrow">Hogar &middot; Privado</span>
+    <h1>La Despensa</h1>
+    <p class="gate-lead">Cada familia tiene su propia lista, privada. Crea la tuya, o entra con el enlace o código que te compartieron.</p>
+
+    <button class="gate-btn primary" id="gateCreateBtn">Crear mi hogar</button>
+
+    <div class="gate-or">o</div>
+
+    <input type="text" id="gateCodeInput" placeholder="Pega aquí el enlace o el código" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="gate-btn secondary" id="gateJoinBtn">Unirme con enlace o código</button>
+    <p class="gate-error" id="gateError"></p>
+
+    <p class="gate-note">Quien tenga tu enlace o código puede ver y editar tu lista. Compártelo solo con tu familia.</p>
+  </div>
+</div>
+
+<!-- =================== PANEL "MI HOGAR" =================== -->
+<div class="modal-backdrop" id="hogarModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Mi hogar</h2>
+      <button class="voice-close" id="hogarCloseBtn">✕</button>
+    </div>
+    <p class="modal-text">Comparte el enlace con tu familia para que vean y editen la misma lista. Este es el código de tu hogar:</p>
+    <div class="code-box" id="hogarCodeBox"></div>
+    <button class="gate-btn primary" id="hogarShareBtn">Compartir enlace</button>
+    <button class="gate-btn secondary" id="hogarCopyCodeBtn">Copiar solo el código</button>
+    <p class="modal-warn">⚠️ Guarda este código en un lugar seguro: es la única forma de volver a entrar si cambias de teléfono. Quien lo tenga puede ver y editar tu lista.</p>
+    <details class="modal-more">
+      <summary>Más opciones</summary>
+      <button class="gate-btn secondary" id="hogarImportBtn">Importar mis datos anteriores</button>
+      <button class="gate-btn danger" id="hogarLeaveBtn">Salir de este hogar</button>
+    </details>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <div>
@@ -622,6 +821,14 @@
     </div>
     <div class="header-right">
       <div id="familyBadge"><span id="connDot"></span><span id="connText">conectando…</span></div>
+      <button id="hogarBtn" title="Mi hogar (compartir)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </button>
       <button id="fullscreenBtn" title="Pantalla completa" style="display:none;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
@@ -645,7 +852,7 @@
   <!-- VISTA 1: LISTA -->
   <section class="view active" id="view-lista">
     <div class="add-row">
-      <input type="text" id="newItemName" placeholder="Ej. Leche, huevos, papel higiénico…" autocomplete="off">
+      <input type="text" id="newItemName" maxlength="80" placeholder="Ej. Leche, huevos, papel higiénico…" autocomplete="off">
       <div class="unit-toggle" id="unitToggle">
         <button type="button" class="active" data-unit="u">pza</button>
         <button type="button" data-unit="g">g</button>
@@ -756,7 +963,8 @@ function initFirebase(){
       if(user){
         firebaseReady = true;
         setConnStatus(true, 'sincronizado');
-        listenToData();
+        // Solo empezamos a escuchar datos si ya hay un hogar elegido.
+        if(hogarId) listenToData();
       }
     });
 
@@ -778,6 +986,187 @@ function setConnStatus(ok, text){
 }
 
 /* =====================================================================
+   1b) HOGARES PRIVADOS
+   -----------------------------------------------------------------
+   Cada familia guarda sus datos en:  hogares/<codigo-secreto>/lista
+                                      hogares/<codigo-secreto>/alacena
+   Las reglas de Firebase no permiten listar los hogares, así que solo
+   entra quien conoce el código exacto (20 letras/números al azar).
+   ===================================================================== */
+const HOGAR_KEY = 'despensa_hogar';
+let hogarId = null;
+let hogarListeners = [];
+
+function leerHogarGuardado(){ try{ return localStorage.getItem(HOGAR_KEY); }catch(e){ return null; } }
+function guardarHogar(id){ try{ localStorage.setItem(HOGAR_KEY, id); }catch(e){} }
+function borrarHogar(){ try{ localStorage.removeItem(HOGAR_KEY); }catch(e){} }
+
+function nuevoHogarId(){
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+
+/* Acepta un enlace completo (…?hogar=CODIGO) o solo el código.
+   Devuelve el código limpio, o null si no es válido. */
+function extraerCodigo(raw){
+  let s = (raw || '').trim();
+  const m = s.match(/[?&]hogar=([^&#\s]+)/i);
+  if(m){ try{ s = decodeURIComponent(m[1]); }catch(e){ s = m[1]; } }
+  s = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return (s.length >= 16 && s.length <= 64) ? s : null;
+}
+
+function hogarRef(sub){ return db.ref('hogares/' + hogarId + '/' + sub); }
+
+function urlInvitacion(){
+  return location.origin + location.pathname + '?hogar=' + hogarId;
+}
+
+/* Si abrieron un enlace de invitación (?hogar=CODIGO), nos unimos a ese hogar. */
+function aplicarHogarDeURL(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const raw = params.get('hogar');
+    if(raw === null) return;
+    const code = extraerCodigo(raw);
+    const actual = leerHogarGuardado();
+    if(code){
+      if(!actual || actual === code || confirm('Este enlace te lleva a otro hogar.\n\n¿Quieres cambiarte a él? (Tu hogar actual se conserva si tienes guardado su código.)')){
+        guardarHogar(code);
+      }
+    }
+    history.replaceState(null, '', location.pathname); // limpia el código de la barra de direcciones
+  }catch(e){}
+}
+
+function openGate(){ document.getElementById('hogarGate').classList.add('open'); }
+function closeGate(){ document.getElementById('hogarGate').classList.remove('open'); }
+function gateError(msg){ document.getElementById('gateError').textContent = msg || ''; }
+
+function resetState(){
+  state = { lista: {}, alacena: {} };
+  pendingAction = null;
+  pendingListContext = null;
+  render();
+}
+
+function entrarAHogar(id, esNuevo){
+  detachHogarListeners();
+  hogarId = id;
+  guardarHogar(id);
+  gateError('');
+  closeGate();
+  resetState();
+  if(firebaseReady) listenToData();
+  if(esNuevo) abrirHogarModal();
+}
+
+function salirDelHogar(){
+  if(!confirm('¿Salir de este hogar en este dispositivo?\n\nSolo podrás volver a entrar con su código. Asegúrate de tenerlo guardado.')) return;
+  detachHogarListeners();
+  borrarHogar();
+  hogarId = null;
+  resetState();
+  cerrarHogarModal();
+  openGate();
+}
+
+function abrirHogarModal(){
+  if(!hogarId) return;
+  document.getElementById('hogarCodeBox').textContent = hogarId;
+  document.getElementById('hogarModal').classList.add('open');
+}
+function cerrarHogarModal(){ document.getElementById('hogarModal').classList.remove('open'); }
+
+function fallbackCopiar(texto, ok){
+  const ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); ok(); }
+  catch(e){ window.prompt('Copia este texto:', texto); }
+  document.body.removeChild(ta);
+}
+function copiarTexto(texto, msg){
+  const ok = ()=> showToast(msg);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(ok).catch(()=> fallbackCopiar(texto, ok));
+  } else {
+    fallbackCopiar(texto, ok);
+  }
+}
+
+async function compartirHogar(){
+  const url = urlInvitacion();
+  if(navigator.share){
+    try{
+      await navigator.share({ title: 'La Despensa', text: 'Únete a mi lista de compras familiar:', url });
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+  }
+  copiarTexto(url, 'Enlace copiado ✓');
+}
+
+/* Copia al hogar actual los datos que estaban en la raíz de la base de
+   datos (de antes de existir los hogares). Solo funciona mientras las
+   reglas viejas sigan publicadas. */
+async function importarDatosAnteriores(){
+  if(!firebaseReady || !hogarId){ showToast('Espera a que termine de conectar'); return; }
+  try{
+    const [oldL, oldA, curL, curA] = await Promise.all([
+      db.ref('lista').once('value'),
+      db.ref('alacena').once('value'),
+      hogarRef('lista').once('value'),
+      hogarRef('alacena').once('value')
+    ]);
+    const l = oldL.val() || {}, a = oldA.val() || {};
+    if(!Object.keys(l).length && !Object.keys(a).length){
+      showToast('No hay datos anteriores para importar');
+      return;
+    }
+    writeLista({ ...l, ...(curL.val() || {}) });
+    writeAlacena({ ...a, ...(curA.val() || {}) });
+    showToast('Datos anteriores importados ✓');
+    cerrarHogarModal();
+  }catch(e){
+    console.error(e);
+    showToast('No se pudieron leer los datos anteriores (ya no hay acceso).');
+  }
+}
+
+function initHogar(){
+  aplicarHogarDeURL();
+  hogarId = leerHogarGuardado();
+  if(!hogarId && firebaseConfig.apiKey !== 'TU_API_KEY') openGate();
+
+  document.getElementById('gateCreateBtn').addEventListener('click', ()=> entrarAHogar(nuevoHogarId(), true));
+  const unirse = ()=>{
+    const code = extraerCodigo(document.getElementById('gateCodeInput').value);
+    if(!code){
+      gateError('Ese código no es válido. Pega el enlace completo o el código (16 a 64 letras y números).');
+      return;
+    }
+    entrarAHogar(code, false);
+  };
+  document.getElementById('gateJoinBtn').addEventListener('click', unirse);
+  document.getElementById('gateCodeInput').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') unirse(); });
+
+  document.getElementById('hogarBtn').addEventListener('click', abrirHogarModal);
+  document.getElementById('hogarCloseBtn').addEventListener('click', cerrarHogarModal);
+  document.getElementById('hogarModal').addEventListener('click', (e)=>{ if(e.target.id === 'hogarModal') cerrarHogarModal(); });
+  document.getElementById('hogarShareBtn').addEventListener('click', compartirHogar);
+  document.getElementById('hogarCopyCodeBtn').addEventListener('click', ()=> copiarTexto(hogarId, 'Código copiado ✓'));
+  document.getElementById('hogarImportBtn').addEventListener('click', importarDatosAnteriores);
+  document.getElementById('hogarLeaveBtn').addEventListener('click', salirDelHogar);
+}
+
+/* =====================================================================
    2) ESTADO Y MODO LOCAL DE RESPALDO
    ===================================================================== */
 let state = { lista: {}, alacena: {} };
@@ -791,15 +1180,32 @@ function saveLocalFallback(){
   localStorage.setItem('alacena_state', JSON.stringify(state));
 }
 
+function detachHogarListeners(){
+  hogarListeners.forEach(r => r.off());
+  hogarListeners = [];
+}
+
 function listenToData(){
-  db.ref('lista').on('value', snap => {
+  if(!db || !hogarId) return;
+  detachHogarListeners();
+
+  const onDenied = (err)=>{
+    console.error('Sin acceso al hogar:', err);
+    setConnStatus(false, 'sin acceso');
+    showToast('No se pudo leer este hogar. Revisa el código.');
+  };
+
+  const rl = hogarRef('lista');
+  const ra = hogarRef('alacena');
+  rl.on('value', snap => {
     state.lista = snap.val() || {};
     render();
-  });
-  db.ref('alacena').on('value', snap => {
+  }, onDenied);
+  ra.on('value', snap => {
     state.alacena = snap.val() || {};
     render();
-  });
+  }, onDenied);
+  hogarListeners = [rl, ra];
 }
 
 /* =====================================================================
@@ -810,6 +1216,7 @@ function uid(){ return 'i' + Date.now() + Math.random().toString(36).slice(2,7);
 function editableName(el, currentName, onSave){
   const input = document.createElement('input');
   input.type = 'text';
+  input.maxLength = 80;
   input.value = currentName;
   input.className = 'name-edit-input';
   el.replaceWith(input);
@@ -872,14 +1279,19 @@ function formatQty(item){
   return String(item.cantidad);
 }
 
+function onWriteError(err){
+  console.error('Error al guardar:', err);
+  showToast('No se pudo guardar. Revisa tu conexión o el código del hogar.');
+}
+
 function writeLista(newLista){
   state.lista = newLista;
-  if(firebaseReady){ db.ref('lista').set(newLista); }
+  if(firebaseReady && hogarId){ hogarRef('lista').set(newLista).catch(onWriteError); }
   else { saveLocalFallback(); render(); }
 }
 function writeAlacena(newAlacena){
   state.alacena = newAlacena;
-  if(firebaseReady){ db.ref('alacena').set(newAlacena); }
+  if(firebaseReady && hogarId){ hogarRef('alacena').set(newAlacena).catch(onWriteError); }
   else { saveLocalFallback(); render(); }
 }
 
@@ -922,7 +1334,7 @@ function resetAddRow(){
 
 function addItem(){
   const input = document.getElementById('newItemName');
-  const name = input.value.trim();
+  const name = input.value.trim().slice(0, 80);
   if(!name) { input.focus(); return; }
   const cantidad = Math.max(0, Math.round(Number(qtyInput.value)) || 0);
   const lista = {...state.lista};
@@ -1156,6 +1568,7 @@ if(document.documentElement.requestFullscreen){
   });
 }
 
+initHogar();
 initFirebase();
 
 if('serviceWorker' in navigator){
@@ -1202,7 +1615,7 @@ const numberWordsEs = {
   cien:100, ciento:100, doscientos:200, trescientos:300, quinientos:500, mil:1000
 };
 
-// NUEVA FUNCIÓN: detecta si el usuario dijo gramos o kilogramos
+// Detecta si el usuario dijo gramos o kilogramos
 function detectUnit(text, defaultUnit = 'u') {
   const lower = text.toLowerCase();
   // Primero buscar palabras clave de unidad
@@ -1224,7 +1637,7 @@ function detectUnit(text, defaultUnit = 'u') {
   return defaultUnit; // si no, usa la unidad por defecto
 }
 
-// NUEVA FUNCIÓN: extrae cantidad y detecta si hay mención de kg/g
+// Extrae cantidad y detecta si hay mención de kg/g
 function extractQuantityWithUnit(text) {
   // Buscar patrones como "500 gramos de", "medio kilo de", "1 kg"
   const kgMatch = text.match(/(\d+\.?\d*)\s*(?:kg|kilos?|kilogramos?)\s+(.+)/);
@@ -1304,9 +1717,10 @@ function voiceAdjustQuantity(target, nombre, cantidad, unidad = 'u'){
     // Mantener la unidad original del producto encontrado
   } else if(cantidad > 0){
     const id = uid();
+    const nombreFinal = capitalizeVoice(nombre).slice(0, 80);
     coll[id] = target === 'lista'
-      ? { nombre: capitalizeVoice(nombre), cantidad: Math.max(1, cantidad), unidad: unidad, marcado: false }
-      : { nombre: capitalizeVoice(nombre), cantidad: Math.max(1, cantidad), unidad: unidad };
+      ? { nombre: nombreFinal, cantidad: Math.max(1, cantidad), unidad: unidad, marcado: false }
+      : { nombre: nombreFinal, cantidad: Math.max(1, cantidad), unidad: unidad };
   } else {
     return null;
   }
@@ -1453,7 +1867,7 @@ function processVoiceCommand(rawText){
       rest = rest.replace(/\s*(a|de)\s+la\s+lista(\s+de\s+compras)?/,'').trim();
     }
 
-    // Extraer cantidad y unidad usando la nueva función mejorada
+    // Extraer cantidad y unidad usando la función mejorada
     const parsed = extractQuantityWithUnit(rest);
     const cantidad = parsed.qty || 1;
     const unidad = parsed.unit || 'u';
