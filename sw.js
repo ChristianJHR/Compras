@@ -1,10 +1,12 @@
 // Service Worker de "La Despensa"
-// Guarda una copia de la app (HTML, fuentes, y el SDK de Firebase) para
-// que se pueda abrir aunque no haya conexión a internet. Los DATOS
-// (productos, cantidades) siguen viviendo en Firebase; esto solo hace
-// que la página misma cargue sin internet.
+// Guarda una copia de la app (HTML, íconos, SDK de Firebase) para que se
+// pueda abrir sin internet. Los DATOS siguen viviendo en Firebase.
+//
+// v2: las páginas se guardan SIEMPRE como "./index.html", sin importar si la
+// URL trae "?hogar=CODIGO". Así el código secreto del hogar nunca queda
+// guardado en la caché del navegador como parte de una dirección.
 
-const CACHE_NAME = 'despensa-v1';
+const CACHE_NAME = 'despensa-v2';
 
 const APP_SHELL = [
   './',
@@ -21,22 +23,20 @@ const APP_SHELL = [
 // Al instalar: guarda una primera copia de todo lo necesario.
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.all(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
         APP_SHELL.map((url) =>
           cache.add(url).catch((err) => {
-            // Si algún recurso externo falla al guardarse (ej. sin internet
-            // la primera vez), no rompe la instalación del resto.
             console.log('No se pudo guardar en caché:', url, err);
           })
         )
-      );
-    })
+      )
+    )
   );
   self.skipWaiting();
 });
 
-// Al activar: borra copias viejas si actualizamos la app.
+// Al activar: borra copias de versiones anteriores.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((names) =>
@@ -48,24 +48,48 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estrategia: intenta primero la red (para tener siempre lo más nuevo);
-// si no hay internet, usa lo que esté guardado en caché.
 self.addEventListener('fetch', (event) => {
-  // Deja que las llamadas a Firebase (datos en tiempo real) sigan su
-  // camino normal; el SW solo cachea el "cascarón" de la app.
-  if (event.request.url.includes('firebaseio.com') ||
-      event.request.url.includes('firebaseapp.com') ||
-      event.request.url.includes('googleapis.com/identitytoolkit')) {
+  const req = event.request;
+
+  // Solo manejamos GET (las escrituras a Firebase usan otros métodos).
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Las conexiones de datos de Firebase siguen su camino normal.
+  if (url.hostname.endsWith('firebaseio.com') ||
+      url.hostname.endsWith('firebaseapp.com') ||
+      url.hostname === 'identitytoolkit.googleapis.com' ||
+      url.hostname === 'securetoken.googleapis.com') {
     return;
   }
 
+  // Páginas (incluye abrir un enlace ?hogar=...): red primero, caché de respaldo.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Todo lo demás (fuentes, íconos, scripts): red primero, caché de respaldo.
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(req))
   );
 });
